@@ -2,7 +2,7 @@
 
 Terror psicológico em primeira pessoa que roda direto no navegador. Feito do zero com WebGL2 e JavaScript puro, sem engine e sem nenhum arquivo de imagem ou som baixado: as paredes, o piso, a aparição, a luz da lanterna, a chuva, os rangidos e a caixinha de música são gerados por código.
 
-**Jogar:** COLE_AQUI_O_LINK_DA_VERCEL (use fones de ouvido)
+**Jogar:** https://casa-que-lembra.vercel.app/
 
 ![A Casa que Lembra](assets/og.jpg)
 
