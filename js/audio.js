@@ -157,6 +157,15 @@ export const sfx = {
   lanterna() { if (!ac) return; click(out(null, 0.5), 1800, 0.03, 0.4); },
   trancada() { if (!ac) return; const o = out(null, 0.6); burst(o, { freq: 1200, q: 6, dur: 0.08, amp: 0.6 }); setTimeout(() => burst(o, { freq: 900, q: 6, dur: 0.08, amp: 0.5 }), 110); },
   escada() { if (!ac) return; for (let i = 0; i < 5; i++) setTimeout(() => sfx.passo("wood"), i * 230); },
+  piano(pos) {
+    if (!ac) return;
+    const o = out(pos, 0.5);
+    const notes = [[220, 0], [261.6, 0.02], [311.1, 0.03], [415.3, 0.05]];
+    const pick = Math.random() < 0.5 ? notes : [[246.9, 0], [293.7, 0.02], [349.2, 0.03]];
+    pick.forEach(([f, at]) => { tone(o, f, 2.6, 0.28, "triangle", at); tone(o, f * 2.003, 1.4, 0.07, "sine", at); });
+  },
+  pingo(pos) { if (!ac) return; const o = out(pos, 0.5); for (let i = 0; i < 4; i++) tone(o, 1400 + Math.random() * 300, 0.12, 0.3, "sine", i * 0.9, 700); },
+  passoLeve(pos) { if (!ac) return; const o = out(pos, 0.45); burst(o, { freq: 700, q: 1.4, dur: 0.06, amp: 0.5 }); },
   estatica(dur = 2) { if (!ac) return; const o = out(null, 0.35); burst(o, { freq: 2500, q: 0.4, dur, amp: 0.5, attack: 0.05 }); }
 };
 

@@ -76,13 +76,14 @@ for (const ch of CHAPTERS) {
 
 // ------------------------------------------------------------ partida simulada
 function fakeGame(ch) {
-  const st = { flags: new Set(), counters: {}, timers: [], now: 0, hidden: new Set(), ended: null, doors: {}, says: [], objective: "", ghosts: [] };
+  const st = { flags: new Set(), counters: {}, timers: [], now: 0, hidden: new Set(), ended: null, doors: {}, says: [], objective: "", ghosts: [], figures: [] };
   for (const [k, v] of Object.entries(ch.doors)) st.doors[k] = { locked: v === "locked", open: v === "open" };
   const g = {
     say: (t, w) => st.says.push(`${w || ""}: ${t}`), objective: (t) => { st.objective = t; },
     note: (_t, _b, cb) => cb && cb(),
     door: (n, a) => { const d = st.doors[n]; if (a === "unlock") d.locked = false; if (a === "creak" || a === "open") { d.locked = false; d.open = true; } if (a === "slam" || a === "close") d.open = false; },
     ghost: (o) => { st.ghosts.push(o); if (o.onGone) g.after(o.dur || 1, o.onGone); },
+    figure: (o) => st.figures.push(o), chapterId: () => ch.id, who: () => ch.who, floorNow: () => 0,
     flicker() {}, flashOff() {}, sound() {}, musicBox() {}, stopMusicBox() {}, phone() {}, stopPhone() {}, timeSlip() {}, dawn() {}, teleportBy() {},
     after: (s, fn) => st.timers.push({ at: st.now + s, fn }),
     flag: (n) => st.flags.add(n), has: (n) => st.flags.has(n),
@@ -106,9 +107,11 @@ test("capítulo do Tomás pode ser terminado", () => {
   const ch = CHAPTERS[0], s = fakeGame(ch);
   ch.begin(s.g); s.run();
   s.enter("corredor");
-  assert.equal(s.st.doors.pais.open, false, "a porta dos pais bateu");
+  assert.equal(s.st.figures[0].who, "nina", "a Nina passa correndo no corredor");
   assert.throws(() => s.use("desenho2"));
-  s.use("desenho1"); s.enter("desceu"); s.use("desenho2");
+  s.use("desenho1");
+  assert.equal(s.st.doors.pais.open, false, "a porta dos pais bateu depois do desenho");
+  s.enter("desceu"); s.use("desenho2");
   assert.ok(s.st.doors.sala.open);
   s.use("desenho3");
   assert.ok(s.st.doors.escritorio.open && !s.st.doors.escritorio.locked);
@@ -143,4 +146,30 @@ test("capítulo da Nina: o corredor repete duas vezes e o final acontece com as 
   assert.equal(s.g.count(), 3);
   s.use("cama-azul");
   assert.ok(s.st.ended && s.st.ended.final);
+});
+
+test("dicas existem em todas as etapas e ficam mais claras no segundo nível", () => {
+  for (const ch of CHAPTERS) {
+    const s = fakeGame(ch);
+    ch.begin(s.g); s.run();
+    const steps = { tomas: ["d1", "d2", "d3"], lucia: ["chave", "carta1", "carta2", "carta3", "tocando", "atendeu"], nina: ["chave-azul", "fotografia", "caixinha"] }[ch.id];
+    const seen = new Set();
+    for (let i = 0; i <= steps.length; i++) {
+      const h = ch.hint(s.g);
+      assert.equal(h.length, 2, ch.id);
+      assert.ok(h.every((t) => typeof t === "string" && t.length > 10), `${ch.id}: dica vazia`);
+      assert.notEqual(h[0], h[1]);
+      seen.add(h[1]);
+      if (i < steps.length) s.g.flag(steps[i]);
+    }
+    assert.ok(seen.size >= 3, `${ch.id}: as dicas mudam conforme o progresso`);
+  }
+});
+
+test("objetos para examinar respondem em todos os capítulos", () => {
+  for (const ch of CHAPTERS) {
+    const s = fakeGame(ch);
+    for (const it of ch.items.filter((i) => i.flavor)) { it.use(s.g); }
+    assert.ok(s.st.says.length >= 9, `${ch.id}: poucas falas`);
+  }
 });

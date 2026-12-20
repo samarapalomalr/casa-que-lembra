@@ -59,7 +59,8 @@ export const ROOMS = {
 export const TEX = {
   wood: 0, tile: 1, ceiling: 2, hall: 3, sala: 4, jantar: 5, kitchen: 6, office: 7, corridor: 8,
   kids: 9, lucia: 10, parents: 11, blue: 12, window: 13, fireplace: 14, door: 15, carpet: 16,
-  furniture: 17, cloth: 18, ghost: 19, paper: 20, photo: 21, brass: 22, fabric: 23, frontdoor: 24, dark: 25
+  furniture: 17, cloth: 18, ghost: 19, paper: 20, photo: 21, brass: 22, fabric: 23, frontdoor: 24, dark: 25,
+  nina: 26, tomas: 27, lucia: 28, tomasAdulto: 29, portrait: 30, books: 31, clock: 32
 };
 
 // Portas com nome, para a história conseguir abrir, fechar ou trancar.

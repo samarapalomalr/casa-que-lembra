@@ -2,7 +2,7 @@
 import { createRenderer, mat4, forward } from "./gl.js";
 import { buildFloor, doorLeaf, doorPose, DOORS, STAIRS, FLOORS, MeshData, TEX, cellAt, cellOf, roomAt, moveWithCollision, doorAt, blockedAt } from "./house.js";
 import { buildProps, propsFor } from "./props.js";
-import { CHAPTERS, LEMBRANCAS } from "./story.js";
+import { CHAPTERS, LEMBRANCAS, AMBIENT } from "./story.js";
 import { initAudio, bed, sfx, setListener, startMusicBox, startPhone, stopLoop, stopAllLoops, setMuted, isMuted } from "./audio.js";
 
 const $ = (id) => document.getElementById(id);
@@ -24,6 +24,13 @@ const itemMesh = {
   key: (() => { const m = new MeshData(); m.box(-0.07, 0, -0.015, 0.05, 0.012, 0.015, TEX.brass); m.box(0.05, 0, -0.03, 0.09, 0.012, 0.03, TEX.brass); return R.upload(m); })(),
   photo: (() => { const m = new MeshData(); m.box(-0.015, 0, -0.16, 0.015, 0.25, 0.16, TEX.photo); return R.upload(m); })()
 };
+const quad = (layer) => { const m = new MeshData(); m.quad([-0.5, 0, 0], [0.5, 0, 0], [0.5, 2.0, 0], [-0.5, 2.0, 0], [0, 0, 1], layer, 1, 1); return R.upload(m); };
+const PEOPLE = {
+  nina: { mesh: quad(TEX.nina), scale: 0.62 },
+  tomas: { mesh: quad(TEX.tomas), scale: 0.68 },
+  lucia: { mesh: quad(TEX.lucia), scale: 0.9 },
+  tomasAdulto: { mesh: quad(TEX.tomasAdulto), scale: 0.96 }
+};
 const ghostMesh = (() => { const m = new MeshData(); m.quad([-0.5, 0, 0], [0.5, 0, 0], [0.5, 2.0, 0], [-0.5, 2.0, 0], [0, 0, 1], TEX.ghost, 1, 1); return R.upload(m); })();
 
 // ------------------------------------------------------------ estado
@@ -32,13 +39,13 @@ const S = {
   p: { x: 0, z: 0, yaw: 0, pitch: 0, eye: 1.6, step: 0, bob: 0 },
   doors: {}, items: [], flags: new Set(), counters: {}, timers: [], fired: new Set(), inside: new Set(),
   env: null, envTarget: null, lights: [], flashOn: true, flashOffT: 0, flickerT: 0, lightningT: 8, lightningFlash: 0,
-  slipT: 0, ghost: null, subs: [], subT: 0, noteCb: null, fade: 0, fadeTarget: 0, stairT: 0, time: 0, objective: ""
+  slipT: 0, ghost: null, figures: [], hintLevel: 0, hintT: 0, objT: 0, nudged: false, ambientT: 40, subs: [], subT: 0, noteCb: null, fade: 0, fadeTarget: 0, stairT: 0, time: 0, objective: ""
 };
 
 // ------------------------------------------------------------ interface com a história
 const g = {
   say(text, who = null, dur) { S.subs.push({ text, who, dur: dur || Math.max(2.6, 1.6 + text.length * 0.055) }); },
-  objective(text) { S.objective = text; const el = $("objective"); el.textContent = text; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); },
+  objective(text) { S.objective = text; S.objT = 0; S.nudged = false; S.hintLevel = 0; const el = $("objective"); el.textContent = text; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); },
   note(title, body, cb) { sfx.papel(); S.noteCb = cb || null; $("note-title").textContent = title; $("note-body").textContent = body; $("note").hidden = false; S.mode = "note"; },
   door(name, action) {
     const d = S.doors[name]; if (!d) return;
@@ -66,9 +73,16 @@ const g = {
     }
     S.ghost = { ...o, floor, x, z, t: 0, alpha: 0, lit: 0, gone: false };
   },
+  figure(o) {
+    const p = PEOPLE[o.who];
+    S.figures.push({ ...o, mesh: p.mesh, scale: p.scale, path: (o.to || []).slice(), t: 0, a: 0, alpha: o.alpha ?? 0.95, speed: o.speed || 1.4, step: 0, gone: false });
+  },
+  chapterId() { return S.chapter.id; },
+  who() { return S.chapter.who; },
+  floorNow() { return S.floor; },
   flicker(sec) { S.flickerT = Math.max(S.flickerT, sec); },
   flashOff(sec) { S.flashOffT = sec; },
-  sound(name, pos, arg) { const POS = ["rangido", "porta", "batida", "toque", "passosLonge", "sussurro"]; if (POS.includes(name)) sfx[name](pos, arg); else sfx[name](arg); },
+  sound(name, pos, arg) { const POS = ["rangido", "porta", "batida", "toque", "passosLonge", "sussurro", "piano", "pingo", "passoLeve"]; if (POS.includes(name)) sfx[name](pos, arg); else sfx[name](arg); },
   musicBox(pos, gain) { startMusicBox(pos || listenerPos(), gain ?? 0.6); },
   stopMusicBox() { stopLoop("caixinha"); },
   phone(pos) { startPhone(pos); },
@@ -100,7 +114,7 @@ const doorOpen = (name) => S.doors[name] && S.doors[name].open > 0.6;
 function loadChapter(i) {
   stopAllLoops();
   const ch = CHAPTERS[i];
-  Object.assign(S, { ch: i, chapter: ch, era: ch.era, flags: new Set(), counters: {}, timers: [], fired: new Set(), inside: new Set(), subs: [], subT: 0, ghost: null, slipT: 0, flickerT: 0, flashOffT: 0, flashOn: true, lightningT: 6 + Math.random() * 6 });
+  Object.assign(S, { ch: i, chapter: ch, era: ch.era, flags: new Set(), counters: {}, timers: [], fired: new Set(), inside: new Set(), subs: [], subT: 0, ghost: null, figures: [], hintLevel: 0, hintT: 0, objT: 0, nudged: false, ambientT: 35 + Math.random() * 20, slipT: 0, flickerT: 0, flashOffT: 0, flashOn: true, lightningT: 6 + Math.random() * 6 });
   S.env = JSON.parse(JSON.stringify(ch.env)); S.envTarget = JSON.parse(JSON.stringify(ch.env));
   S.lights = ch.lights.map((l) => ({ ...l }));
   S.doors = {};
@@ -113,7 +127,8 @@ function loadChapter(i) {
   S.floor = ch.start.floor;
   Object.assign(S.p, { x: ch.start.x, z: ch.start.z, yaw: ch.start.yaw, pitch: 0, eye: ch.eye || 1.6 });
   for (const b of BEDS) bed(b, ch.env.beds[b] || 0);
-  $("objective").textContent = ""; $("subs").innerHTML = "";
+  $("objective").textContent = ""; $("subs").innerHTML = ""; $("hint").hidden = true; $("nudge").hidden = true;
+  $("hand").setAttribute("class", `hand hand-${ch.id}`);
   try { localStorage.setItem(SAVE_KEY, String(Math.max(i, Number(localStorage.getItem(SAVE_KEY) || 0)))); } catch {}
   ch.begin(g);
 }
@@ -193,6 +208,7 @@ addEventListener("keydown", (e) => {
   if (S.mode !== "play") return;
   if (e.code === "KeyE") interact();
   if (e.code === "KeyF") toggleFlash();
+  if (e.code === "KeyH") showHint();
   if (e.code === "KeyM") $("mute").click();
 });
 addEventListener("keyup", (e) => keys.delete(e.code));
@@ -232,8 +248,23 @@ if (touch) {
   const endT = (e) => { for (const t of e.changedTouches) { if (t.identifier === stick.id) Object.assign(stick, { id: null, dx: 0, dy: 0 }); if (t.identifier === lookT.id) lookT.id = null; } };
   canvas.addEventListener("touchend", endT); canvas.addEventListener("touchcancel", endT);
   $("t-use").addEventListener("touchstart", (e) => { e.preventDefault(); if (S.mode === "play") interact(); else if (S.mode === "note") closeNote(); });
+  $("t-hint").addEventListener("touchstart", (e) => { e.preventDefault(); if (S.mode === "play") showHint(); });
   $("t-flash").addEventListener("touchstart", (e) => { e.preventDefault(); if (S.mode === "play") toggleFlash(); });
   $("t-pause").addEventListener("touchstart", (e) => { e.preventDefault(); if (S.mode === "play") { S.mode = "pause"; show("pause"); } });
+}
+
+// ------------------------------------------------------------ dicas
+function showHint() {
+  const tips = S.chapter.hint ? S.chapter.hint(g) : null;
+  if (!tips) return;
+  // apertar de novo com a dica aberta mostra o nível mais claro
+  S.hintLevel = !$("hint").hidden ? Math.min(1, S.hintLevel + 1) : S.hintLevel;
+  $("hint-text").textContent = tips[S.hintLevel];
+  $("hint-more").textContent = S.hintLevel === 0 ? `${touch ? "Toque em Dica" : "Aperte H"} de novo para uma pista mais clara.` : "";
+  $("hint-who").textContent = S.hintLevel === 0 ? `${S.chapter.who} pensa` : "Pista";
+  $("hint").hidden = false; $("nudge").hidden = true;
+  S.hintT = 9;
+  sfx.papel();
 }
 
 // ------------------------------------------------------------ interação
@@ -357,7 +388,14 @@ function update(dt) {
   }
 
   updateGhost(dt);
+  updateFigures(dt);
   updateSubs(dt);
+
+  if (S.hintT > 0) { S.hintT -= dt; if (S.hintT <= 0) { $("hint").hidden = true; S.hintLevel = 0; } }
+  S.objT += dt;
+  if (S.objT > 90 && !S.nudged) { S.nudged = true; $("nudge").hidden = false; setTimeout(() => { $("nudge").hidden = true; }, 7000); }
+  S.ambientT -= dt;
+  if (S.ambientT <= 0) { S.ambientT = 30 + Math.random() * 30; AMBIENT[Math.floor(Math.random() * AMBIENT.length)](g); }
 
   // aviso de interação
   const tg = target();
@@ -367,6 +405,11 @@ function update(dt) {
     pr.innerHTML = `<kbd>${touch ? "Usar" : "E"}</kbd> ${label}`; pr.hidden = false;
   } else pr.hidden = true;
   S.target = tg;
+
+  const hand = $("hand");
+  const fl = flashLevel();
+  hand.style.transform = `translate(${Math.cos(S.p.bob * 0.5) * 6}px, ${Math.abs(Math.sin(S.p.bob)) * 8 + S.p.pitch * 18}px)`;
+  hand.style.setProperty("--lit", fl > 0.2 ? "1" : "0");
 
   const f = forward(S.p.yaw, S.p.pitch);
   const [lx, ly, lz] = listenerPos();
@@ -388,6 +431,23 @@ function updateGhost(dt) {
   if (gh.gone) { gh.alpha -= dt * 3; if (gh.alpha <= 0) S.ghost = null; }
   else gh.alpha = fadeIn;
 }
+function updateFigures(dt) {
+  for (const f of S.figures) {
+    f.t += dt;
+    if (f.path.length) {
+      const n = f.path[0], dx = n.x - f.x, dz = n.z - f.z, d = Math.hypot(dx, dz), st = f.speed * dt;
+      if (d <= st) { f.x = n.x; f.z = n.z; f.path.shift(); if (!f.path.length) f.gone = true; }
+      else { f.x += (dx / d) * st; f.z += (dz / d) * st; }
+      f.step += st;
+      if (f.sound && f.step > 0.45) { f.step = 0; sfx.passoLeve(g.pos(f.floor, f.x, f.z, 0.1)); }
+    }
+    if (f.dur && f.t > f.dur) f.gone = true;
+    if (f.fadeNear && f.floor === S.floor && Math.hypot(f.x - S.p.x, f.z - S.p.z) < f.fadeNear) f.gone = true;
+    f.a = f.gone ? Math.max(0, f.a - dt * 2.5) : Math.min(f.alpha, f.a + dt * 2.5);
+  }
+  S.figures = S.figures.filter((f) => !(f.gone && f.a <= 0));
+}
+
 function vanish(gh, lit) {
   gh.gone = true;
   if (lit) { sfx.sussurro(g.pos(gh.floor, gh.x, gh.z, 1.6), 1.2); S.flickerT = Math.max(S.flickerT, 0.5); }
@@ -435,6 +495,13 @@ function render() {
     if (it.hidden || it.floor !== S.floor || it.kind === "none" || (it.when && !it.when(g))) continue;
     const glow = S.target && S.target.it === it ? 0.45 : pulse;
     R.draw(itemMesh[it.kind], mat4.trs(it.x, it.y, it.z, it.kind === "photo" ? 0 : 0.4), { glow });
+  }
+  const figs = S.figures.filter((f) => f.floor === S.floor && f.a > 0)
+    .sort((a, b) => Math.hypot(b.x - S.p.x, b.z - S.p.z) - Math.hypot(a.x - S.p.x, a.z - S.p.z));
+  if (figs.length) {
+    R.blend(true);
+    for (const f of figs) R.draw(f.mesh, mat4.trs(f.x, 0, f.z, Math.atan2(S.p.x - f.x, S.p.z - f.z), f.scale), { alpha: f.a, glow: 0.3 });
+    R.blend(false);
   }
   const gh = S.ghost;
   if (gh && gh.floor === S.floor && gh.alpha > 0) {

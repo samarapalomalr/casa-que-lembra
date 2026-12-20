@@ -99,6 +99,37 @@ function flowers(g, r) {
   }
 }
 
+/** Figura humana vista de frente, sem rosto detalhado (de longe, no escuro, é uma silhueta). */
+function person(g, r, o) {
+  g.clearRect(0, 0, S, S);
+  const cx = 128, w = o.broad ? 30 : 25;
+  // pernas
+  g.fillStyle = o.pants || o.skin;
+  if (!o.gown) { g.fillRect(cx - 16, 160, 13, 90); g.fillRect(cx + 3, 160, 13, 90); }
+  else { g.fillStyle = o.skin; g.fillRect(cx - 12, 226, 9, 26); g.fillRect(cx + 3, 226, 9, 26); }
+  // tronco
+  g.fillStyle = o.dress;
+  g.beginPath();
+  if (o.gown) { g.moveTo(cx - w, 70); g.lineTo(cx + w, 70); g.lineTo(cx + 40, 230); g.lineTo(cx - 40, 230); }
+  else if (o.coat) { g.moveTo(cx - w, 70); g.lineTo(cx + w, 70); g.lineTo(cx + 32, 190); g.lineTo(cx - 32, 190); }
+  else { g.moveTo(cx - w, 70); g.lineTo(cx + w, 70); g.lineTo(cx + w - 4, 165); g.lineTo(cx - w + 4, 165); }
+  g.closePath(); g.fill();
+  if (o.stripes) { g.fillStyle = o.dress2; for (let y = 76; y < 250; y += 12) { g.fillRect(cx - 34, y, 68, 4); } g.globalCompositeOperation = "destination-in"; g.fillStyle = "#000"; g.beginPath(); g.moveTo(cx - w, 70); g.lineTo(cx + w, 70); g.lineTo(cx + w - 4, 165); g.lineTo(cx - w + 4, 165); g.closePath(); g.rect(cx - 16, 160, 32, 90); g.fill(); g.globalCompositeOperation = "source-over"; g.fillStyle = o.dress; g.fillRect(cx - 16, 160, 13, 90); g.fillRect(cx + 3, 160, 13, 90); g.fillStyle = o.dress2; for (let y = 166; y < 250; y += 12) { g.fillRect(cx - 16, y, 13, 4); g.fillRect(cx + 3, y, 13, 4); } }
+  else { g.fillStyle = o.dress2; g.fillRect(cx - 2, 76, 4, o.gown ? 150 : 90); }
+  // braços
+  g.fillStyle = o.dress; g.beginPath(); g.ellipse(cx - w - 4, 112, 7, 42, 0.1, 0, Math.PI * 2); g.ellipse(cx + w + 4, 112, 7, 42, -0.1, 0, Math.PI * 2); g.fill();
+  g.fillStyle = o.skin; g.beginPath(); g.ellipse(cx - w - 8, 156, 5, 8, 0, 0, Math.PI * 2); g.ellipse(cx + w + 8, 156, 5, 8, 0, 0, Math.PI * 2); g.fill();
+  // pescoço e cabeça
+  g.fillStyle = o.skin; g.fillRect(cx - 6, 56, 12, 16);
+  if (o.longHair) { g.fillStyle = o.hair; g.beginPath(); g.ellipse(cx, 52, 25, 30, 0, Math.PI, 0); g.fill(); g.fillRect(cx - 25, 46, 50, 46); }
+  g.fillStyle = o.skin; g.beginPath(); g.ellipse(cx, 40, 18, 22, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = o.hair; g.beginPath(); g.ellipse(cx, 30, 20, 15, 0, Math.PI, 0); g.fill(); g.fillRect(cx - 20, 26, 40, 8);
+  g.fillStyle = "rgba(20,12,8,0.55)"; g.fillRect(cx - 9, 38, 5, 3); g.fillRect(cx + 4, 38, 5, 3);
+  // sombra de baixo para cima e granulado
+  const sh = g.createLinearGradient(0, 0, 0, S); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,0.35)");
+  g.globalCompositeOperation = "source-atop"; g.fillStyle = sh; g.fillRect(0, 0, S, S); g.globalCompositeOperation = "source-over";
+}
+
 const painters = [
   // 0 piso de madeira
   (g, r) => { wood(g, r, [96, 60, 34], 32); grime(g, r, 1); },
@@ -240,7 +271,47 @@ const painters = [
     g.fillStyle = "#b08d40"; g.beginPath(); g.arc(170, 150, 5, 0, Math.PI * 2); g.fill();
   },
   // 25 escuro (vãos, interior de móveis)
-  (g) => { g.fillStyle = "#0b0907"; g.fillRect(0, 0, S, S); }
+  (g) => { g.fillStyle = "#0b0907"; g.fillRect(0, 0, S, S); },
+  // 26 Nina criança: camisola branca, cabelo escuro comprido, descalça
+  (g, r) => person(g, r, { dress: "#d9d4c8", dress2: "#b8b2a4", hair: "#1a120c", longHair: true, skin: "#c99a78", gown: true }),
+  // 27 Tomás criança: pijama listrado azul
+  (g, r) => person(g, r, { dress: "#4a5f80", dress2: "#7f93b3", hair: "#2a1a10", skin: "#b88762", stripes: true }),
+  // 28 Lúcia adulta: casaco bege, calça escura
+  (g, r) => person(g, r, { dress: "#9a8366", dress2: "#7c6a52", hair: "#3a2416", longHair: true, skin: "#a97a58", coat: true, pants: "#2a2a30" }),
+  // 29 Tomás adulto: camisa escura
+  (g, r) => person(g, r, { dress: "#3a3f46", dress2: "#2c3036", hair: "#1c140e", skin: "#b88762", pants: "#262a2f", broad: true }),
+  // 30 retrato da vó Benedita
+  (g, r) => {
+    g.fillStyle = "#4a2e16"; g.fillRect(0, 0, S, S);
+    g.fillStyle = "#7a5a2a"; g.fillRect(10, 10, 236, 236);
+    const bg = g.createRadialGradient(128, 100, 10, 128, 128, 150); bg.addColorStop(0, "#6b5a44"); bg.addColorStop(1, "#2a2016");
+    g.fillStyle = bg; g.fillRect(22, 22, 212, 212);
+    g.fillStyle = "#3e3e44"; g.beginPath(); g.moveTo(70, 234); g.quadraticCurveTo(80, 150, 128, 146); g.quadraticCurveTo(176, 150, 186, 234); g.fill();
+    g.fillStyle = "#cfc0a6"; g.beginPath(); g.ellipse(128, 106, 30, 38, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#cfcac0"; g.beginPath(); g.ellipse(128, 76, 34, 22, 0, Math.PI, 0); g.fill(); g.beginPath(); g.arc(128, 62, 14, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#2a2018"; g.fillRect(112, 100, 10, 4); g.fillRect(134, 100, 10, 4); g.fillRect(120, 126, 16, 3);
+    grime(g, r, 1.6);
+  },
+  // 31 lombadas de livros
+  (g, r) => {
+    g.fillStyle = "#1a120c"; g.fillRect(0, 0, S, S);
+    for (let shelf = 0; shelf < 4; shelf++) {
+      let x = 4; const y0 = shelf * 64 + 6;
+      while (x < S - 6) { const w = 8 + r() * 14, h = 40 + r() * 16; const hue = [[90, 30, 26], [40, 50, 70], [70, 60, 30], [40, 60, 40], [80, 70, 60]][Math.floor(r() * 5)]; g.fillStyle = `rgb(${hue.join(",")})`; g.fillRect(x, y0 + 56 - h, w, h); g.fillStyle = "rgba(220,200,150,0.35)"; g.fillRect(x + 2, y0 + 56 - h + 8, w - 4, 2); x += w + 1; }
+      g.fillStyle = "#3a2414"; g.fillRect(0, y0 + 56, S, 8);
+    }
+    grime(g, r, 1);
+  },
+  // 32 mostrador do relógio de pêndulo
+  (g, r) => {
+    wood(g, r, [60, 34, 18], 256, true);
+    g.fillStyle = "#d8cdb0"; g.beginPath(); g.arc(128, 70, 48, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#2a1a0e"; g.lineWidth = 3; g.stroke();
+    g.fillStyle = "#2a1a0e"; for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; g.fillRect(128 + Math.sin(a) * 40 - 2, 70 - Math.cos(a) * 40 - 2, 4, 4); }
+    g.lineWidth = 3; g.beginPath(); g.moveTo(128, 70); g.lineTo(128 + Math.sin(0.5) * 24, 70 - Math.cos(0.5) * 24); g.moveTo(128, 70); g.lineTo(128 + Math.sin(1.95) * 34, 70 - Math.cos(1.95) * 34); g.stroke();
+    g.fillStyle = "#0a0705"; g.fillRect(96, 140, 64, 100);
+    g.fillStyle = "#b08d40"; g.beginPath(); g.arc(128, 214, 14, 0, Math.PI * 2); g.fill(); g.fillRect(126, 140, 4, 74);
+  }
 ];
 
 export const LAYERS = painters.length;

@@ -27,6 +27,7 @@
         <dt>Mouse</dt><dd>olhar</dd>
         <dt>E</dt><dd>usar e abrir portas</dd>
         <dt>F</dt><dd>lanterna</dd>
+        <dt>H</dt><dd>dica, se você se perder</dd>
         <dt>Shift</dt><dd>apressar o passo</dd>
       </dl>
       <p class="warn">Use fones de ouvido. Os sons têm direção.</p>
@@ -68,8 +69,23 @@
     <div id="dot"></div>
     <div id="prompt" hidden></div>
     <div id="subs"></div>
+    <aside id="hint" hidden><span id="hint-who"></span><p id="hint-text"></p><small id="hint-more"></small></aside>
+    <p id="nudge" hidden>Sem saber o que fazer? Aperte <kbd>H</kbd> para uma dica.</p>
+    <svg id="hand" class="hand" viewBox="0 0 320 260" aria-hidden="true">
+      <defs>
+        <radialGradient id="lens" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#c9a85a"/></radialGradient>
+      </defs>
+      <path class="sleeve" d="M210 260 L150 168 Q170 140 205 150 L300 260 Z"/>
+      <path class="sleeve-shade" d="M210 260 L168 196 L300 260 Z"/>
+      <path class="skin" d="M120 150 Q118 128 140 122 L178 118 Q198 120 200 140 L196 172 Q186 186 160 184 L132 178 Q118 170 120 150 Z"/>
+      <rect class="torch" x="74" y="118" width="118" height="30" rx="8" transform="rotate(-18 130 133)"/>
+      <rect class="torch-ring" x="70" y="114" width="22" height="38" rx="5" transform="rotate(-18 130 133)"/>
+      <ellipse class="lens" cx="78" cy="152" rx="7" ry="17" transform="rotate(-18 78 152)"/>
+      <path class="skin" d="M138 126 Q150 112 166 118 L170 132 Q152 136 142 140 Z"/>
+    </svg>
     <div id="touch-ui">
       <button id="t-pause" aria-label="Pausa">II</button>
+      <button id="t-hint">Dica</button>
       <button id="t-flash">Lanterna</button>
       <button id="t-use">Usar</button>
     </div>

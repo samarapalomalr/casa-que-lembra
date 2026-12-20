@@ -32,6 +32,7 @@ export const CHAPTERS = [
         id: "desenho1", floor: 1, x: 13, y: 0.02, z: 15.2, kind: "note", prompt: "Pegar o desenho",
         use: (g) => g.note("Desenho da Nina", "Uma casa com muitas janelas. Numa delas, uma moça de vestido cinza.\n\nEmbaixo, com letra torta:\n\"ELA DIS QUE A CASA FICA TRISTE QUANDO A GENTE VAI EMBORA\"", () => {
           g.flag("d1"); g.objective("Descer até o térreo.");
+          g.after(2.5, () => g.ghost({ floor: 1, x: 32.5, z: 16, mode: "flash", dur: 7, onGone: () => { g.door("pais", "slam"); g.after(1.2, () => g.say("Nina? Isso não tem graça.", "Tomás")); } }));
           g.after(1.2, () => g.sound("passosLonge", g.pos(0, 24, 17)));
           g.after(4.5, () => g.say("Alguém está andando lá embaixo.", "Tomás"));
         })
@@ -42,6 +43,7 @@ export const CHAPTERS = [
           g.flag("d2"); g.musicBox(g.pos(0, 3, 7, 1));
           g.objective("Seguir o som da caixinha de música.");
           g.after(1, () => g.door("sala", "creak"));
+          g.after(2, () => g.figure({ who: "nina", floor: 0, x: 12, z: 15.6, to: [{ x: 9, z: 15.2 }, { x: 9, z: 10.5 }], speed: 1.6, sound: true }));
         })
       },
       {
@@ -73,9 +75,14 @@ export const CHAPTERS = [
     triggers: [
       {
         id: "corredor", floor: 1, rect: [2, 14, 34, 18], run: (g) => {
-          g.after(0.6, () => g.ghost({ floor: 1, x: 32.5, z: 16, mode: "flash", dur: 7, onGone: () => { g.door("pais", "slam"); g.after(1.2, () => g.say("Nina? Isso não tem graça.", "Tomás")); } }));
+          g.after(0.5, () => {
+            g.figure({ who: "nina", floor: 1, x: 24, z: 15.4, to: [{ x: 30, z: 15.6 }, { x: 31.5, z: 19.5 }], speed: 2.6, sound: true });
+            g.sound("passosLonge", g.pos(1, 28, 16), 4);
+          });
+          g.after(1.6, () => g.say("Nina! Espera!", "Tomás"));
         }
       },
+
       { id: "desceu", floor: 0, rect: [18, 20, 34, 26], when: (g) => g.has("d1"), run: (g) => g.say("Tá muito escuro aqui embaixo.", "Tomás") },
       { id: "sala-sussurro", floor: 0, rect: [2, 2, 16, 12], when: (g) => g.has("d2") && !g.has("d3"), run: (g) => g.sound("sussurro", g.pos(0, 2.5, 7, 1.2)) },
       { id: "escritorio-entrou", floor: 0, rect: [2, 20, 16, 26], when: (g) => g.has("d3"), run: (g) => { g.musicBox(g.pos(0, 7.5, 23.1, 0.9), 0.35); g.after(2.5, () => g.stopMusicBox()); } }
@@ -143,8 +150,11 @@ export const CHAPTERS = [
       },
     ],
     triggers: [
-      { id: "jantar", floor: 0, rect: [18, 2, 26, 12], run: (g) => { g.timeSlip(4.5); g.musicBox(g.pos(0, 22, 6.5, 1), 0.25); g.after(4.6, () => { g.stopMusicBox(); g.say("A mesa posta... não. Foi impressão.", "Lúcia"); }); } },
-      { id: "quarto-criancas", floor: 1, rect: [2, 2, 12, 12], run: (g) => { g.timeSlip(5.5); g.ghost({ floor: 1, x: 2.9, z: 7, mode: "stare", dur: 3 }); g.after(5.8, () => g.say("Esse quarto era da Nina e do Tomás.", "Lúcia")); } },
+      { id: "jantar", floor: 0, rect: [18, 2, 26, 12], run: (g) => {
+        g.figure({ who: "tomas", floor: 0, x: 20.45, z: 4.4, dur: 4.4, alpha: 0.7 });
+        g.figure({ who: "nina", floor: 0, x: 22.85, z: 4.4, dur: 4.4, alpha: 0.7 });
+        g.timeSlip(4.5); g.musicBox(g.pos(0, 22, 6.5, 1), 0.25); g.after(4.6, () => { g.stopMusicBox(); g.say("A mesa posta... não. Foi impressão.", "Lúcia"); }); } },
+      { id: "quarto-criancas", floor: 1, rect: [2, 2, 12, 12], run: (g) => { g.timeSlip(5.5); g.figure({ who: "nina", floor: 1, x: 3.9, z: 9.2, dur: 5.4, alpha: 0.75, fadeNear: 1.6 }); g.ghost({ floor: 1, x: 2.9, z: 7, mode: "stare", dur: 3 }); g.after(5.8, () => g.say("Esse quarto era da Nina e do Tomás.", "Lúcia")); } },
       { id: "porta-azul", floor: 1, rect: [18, 14, 24, 18], when: (g) => !g.has("atendeu"), run: (g) => g.sound("sussurro", g.pos(1, 21, 21, 1.4)) },
       {
         id: "final", floor: 1, rect: [18, 14, 24, 18], when: (g) => g.has("atendeu"), run: (g) => {
@@ -195,6 +205,7 @@ export const CHAPTERS = [
           g.hideItem("cama-azul"); g.flag("fim");
           g.musicBox(g.pos(1, 23.6, 23.5, 0.7), 0.5);
           g.ghost({ floor: 1, x: 20.4, z: 25.1, mode: "stay", dur: 14 });
+          g.after(8, () => g.figure({ who: "nina", floor: 1, x: 21.3, z: 25.0, dur: 9, alpha: 0.85 }));
           g.after(1.5, () => g.say("Você demorou, menina.", "Vó Benedita"));
           g.after(4.5, () => g.say("Eu tava com medo de lembrar.", "Nina"));
           g.after(7.5, () => g.say("A casa não é má. Ela só não sabe deixar ninguém ir embora.", "Vó Benedita"));
@@ -215,7 +226,13 @@ export const CHAPTERS = [
         g.sound("sussurro", null, 1.5);
         if (n === 2) g.after(0.8, () => g.say("Eu já passei por aqui. Eu já passei por aqui.", "Nina"));
       } },
-      { id: "terreo", floor: 0, rect: [18, 20, 34, 26], run: (g) => g.after(0.8, () => g.ghost({ floor: 0, x: 9, z: 16, mode: "flash", dur: 8, onGone: () => g.door("sala", "creak") })) },
+      { id: "terreo", floor: 0, rect: [18, 20, 34, 26], run: (g) => {
+        g.figure({ who: "lucia", floor: 0, x: 22.4, z: 22.6, dur: 9, alpha: 0.6, fadeNear: 2.2 });
+        g.figure({ who: "tomasAdulto", floor: 0, x: 23.6, z: 23.4, dur: 9, alpha: 0.6, fadeNear: 2.2 });
+        g.after(1.2, () => g.say("A gente devia ter procurado mais.", "Lúcia, de muito longe"));
+        g.after(4.2, () => g.say("A gente era criança, Lu.", "Tomás, de muito longe"));
+        g.after(9.5, () => g.ghost({ floor: 0, x: 9, z: 16, mode: "flash", dur: 8, onGone: () => g.door("sala", "creak") }));
+      } },
       { id: "escritorio", floor: 0, rect: [2, 14, 16, 18], when: (g) => g.has("fotografia") && !g.has("caixinha"), run: (g) => { g.door("escritorio", "creak"); g.sound("rangido", g.pos(0, 9, 19, 1)); } },
       { id: "volta", floor: 1, rect: [18, 20, 26, 26], when: (g) => g.count() === 3, run: (g) => g.ghost({ floor: 1, x: 20.4, z: 25.1, mode: "stay", dur: 60 }) }
     ],
@@ -226,6 +243,78 @@ export const CHAPTERS = [
     }
   }
 ];
+
+// ------------------------------------------------------------ dicas
+// Cada dica tem dois níveis: primeiro um pensamento do personagem, depois o caminho.
+const HINTS = {
+  tomas: (g) => {
+    if (!g.has("d1")) return ["Quando a Nina quer brincar de esconde-esconde, ela deixa desenhos pelo caminho.", "Saia do quarto e olhe o chão do corredor de cima. A lanterna ajuda a achar o papel."];
+    if (!g.has("d2")) return ["Os passos vinham lá de baixo.", "A escada fica no fim do corredor de cima, à direita. Desça e procure no chão do hall de entrada."];
+    if (!g.has("d3")) return ["A música vem da sala. A Nina adora a lareira.", "No térreo, siga o corredor até a porta da sala de estar e olhe o chão perto da lareira."];
+    return ["A voz veio de trás da porta do escritório do vô.", "O escritório tem porta para o corredor do térreo, do lado do hall. O que você procura está em cima da mesa."];
+  },
+  lucia: (g) => {
+    if (!g.has("chave")) return ["O vô tinha manias. A chave do escritório nunca saía da cozinha.", "Na cozinha, procure na bancada perto da janela, do lado direito."];
+    if (!g.has("carta1")) return ["Os documentos ficavam onde o vô trabalhava.", "O escritório tem porta para o corredor do térreo. Os papéis estão sobre a mesa."];
+    if (!g.has("tocando")) {
+      const falta = [];
+      if (!g.has("carta2")) falta.push("uma em cima do piano da sala");
+      if (!g.has("carta3")) falta.push("outra na cômoda do quarto dos pais, no andar de cima");
+      return ["A vó escondia cartas onde passava mais tempo: tocando piano e no quarto dela.", `Falta ${falta.length === 1 ? "uma carta" : "duas cartas"}: ${falta.join("; ")}.`];
+    }
+    if (!g.has("atendeu")) return ["Esse telefone não toca há anos.", "Atenda o telefone na mesinha do hall de entrada."];
+    return ["O barulho veio do quarto azul.", "Suba a escada e vá até a porta azul, no meio do corredor de cima."];
+  },
+  nina: (g) => {
+    if (g.count() === 3) return ["As lembranças precisam voltar para onde tudo começou.", "Volte ao quarto azul, no andar de cima, e deixe tudo sobre a cama."];
+    const vago = [], claro = [];
+    if (!g.has("chave-azul")) { vago.push("a chave dormia perto da vó"); claro.push("a chave azul está sobre a cama do quarto dos pais (andar de cima)"); }
+    if (!g.has("fotografia")) { vago.push("a família se reunia ao redor do fogo"); claro.push("a fotografia está no consolo da lareira da sala de estar"); }
+    if (!g.has("caixinha")) { vago.push("a caixinha voltou para onde o Tomás a encontrou"); claro.push("a caixinha está na mesa do escritório do vô"); }
+    const laco = g.counter("laco") > 0 && g.counter("laco") < 2 ? " Se o corredor não acaba, continue andando: a casa cansa antes de você." : "";
+    return [`Eu lembro: ${vago.join("; ")}.${laco}`, `${claro.join("; ")}.`.replace(/^./, (c) => c.toUpperCase())];
+  }
+};
+
+// ------------------------------------------------------------ coisas para examinar
+// Mesmos objetos nos três capítulos, com falas diferentes em cada época.
+function examinar(id, floor, x, y, z, prompt, falas, extra = {}) {
+  return { id, floor, x, y, z, kind: "none", prompt, flavor: true, ...extra, use: (g) => {
+    const ch = g.chapterId();
+    const fala = typeof falas[ch] === "function" ? falas[ch](g) : falas[ch];
+    if (extra.sound) g.sound(extra.sound, g.pos(floor, x, z, y));
+    if (fala) g.say(fala, g.who());
+  } };
+}
+
+const FLAVOR = [
+  examinar("relogio", 0, 15.3, 1.5, 2.85, "Olhar o relógio", { tomas: "Parado às 3h17. O vô diz que ele para sozinho.", lucia: "Parado às 3h17. Ninguém nunca mais deu corda.", nina: "3h17. Sempre 3h17." }),
+  examinar("piano", 0, 9.4, 0.9, 2.95, "Tocar o piano", { tomas: "A vó tocava todo domingo.", lucia: "Desafinado. A vó ficaria brava.", nina: "Eu conheço essa música." }, { sound: "piano" }),
+  examinar("lareira", 0, 2.3, 0.5, 6.1, "Olhar dentro da lareira", { tomas: (g) => g.has("d3") ? "Lá no fundo, a parede de tijolo parece mais nova que o resto." : "Cinza fria. Cheira a chuva.", lucia: "Alguém acendeu esta lareira. Faz pouco tempo.", nina: "No fundo, uma portinha pintada de azul. Do meu tamanho." }),
+  examinar("retrato", 0, 27.6, 1.8, 20.3, "Olhar o retrato", { tomas: "A vó Benedita. O olhar dela segue a gente pela sala.", lucia: "A vó. Alguém tirou o pó só deste quadro.", nina: "Ela parece mais nova aqui. E mais triste." }),
+  examinar("radio", 0, 13.85, 1.4, 20.8, "Ligar o rádio", { tomas: "Só chiado. A tempestade derrubou tudo.", lucia: "\"...chuva forte em São Bento do Ouro esta noite...\" A previsão é de 1996.", nina: "Uma voz, bem baixinho, cantando a música da caixinha." }, { sound: "estatica" }),
+  examinar("fogao", 0, 28.6, 0.95, 3.4, "Olhar o fogão", { tomas: "A chaleira ainda está morna.", lucia: "Gás desligado há anos. Mesmo assim, cheira a café.", nina: "Tem quatro xícaras na pia. Éramos cinco." }),
+  examinar("banheira", 1, 15, 0.6, 5.2, "Olhar a banheira", { tomas: "A torneira pinga. Pinga. Pinga.", lucia: "Uma marca de mãozinha no azulejo, por dentro do vapor que não existe.", nina: "Eu me escondia aqui. Ninguém nunca me achava." }, { sound: "pingo" }),
+  examinar("guarda-roupa", 1, 11.25, 1.2, 7, "Abrir o guarda-roupa", { tomas: "Os casacos do pai. Nada mais. Ainda bem.", lucia: "Vazio. No fundo, riscos de lápis: uma porta desenhada.", nina: "Aqui dentro cabia o mundo inteiro." }, { sound: "porta" }),
+  examinar("boneca", 1, 8.5, 0.2, 9.45, "Pegar a boneca", { tomas: "A boneca da Nina. Ela nunca dorme sem ela.", lucia: "A boneca da Nina, no mesmo lugar. Trinta anos.", nina: "Oi, Lili. Você também ficou?" }),
+  examinar("diario", 1, 22.6, 0.8, 9.05, "Ler o diário", { tomas: "O diário da Lúcia. Se ela pegar eu lendo, eu morro.", lucia: (g) => { g.note("Diário da Lúcia, junho de 1996", "\"A Nina disse que a moça cinza não é má. Que ela só não quer que a gente vá embora. A mãe mandou parar com isso. Eu acho que a Nina tem razão.\""); return null; }, nina: "A letra da Lúcia. Eu não lembrava que ela sabia." }),
+  examinar("foto-corredor", 1, 17.6, 1.7, 14.3, "Olhar a fotografia", { tomas: "A família inteira no quintal. A vó segurando a Nina.", lucia: "Alguém cortou a vó da foto.", nina: "Na foto, eu estou olhando para a casa, não para a câmera." })
+];
+
+/** Pequenos sustos e sons de ambiente, sorteados de tempos em tempos. */
+export const AMBIENT = [
+  (g) => g.sound("passosLonge", g.pos(1 - g.floorNow(), 10 + Math.random() * 14, 16), 3 + Math.floor(Math.random() * 4)),
+  (g) => g.sound("rangido", g.pos(g.floorNow(), 6 + Math.random() * 24, 6 + Math.random() * 16), 0.35),
+  (g) => g.sound("piano", g.pos(0, 10, 2.5, 1)),
+  (g) => g.sound("toque", g.pos(g.floorNow(), 6 + Math.random() * 24, 16, 1.2)),
+  (g) => g.sound("sussurro", g.pos(g.floorNow(), 6 + Math.random() * 24, 6 + Math.random() * 16, 1.5), 1.5),
+  (g) => g.sound("batida", g.pos(1 - g.floorNow(), 6 + Math.random() * 24, 6 + Math.random() * 16))
+];
+
+for (const ch of CHAPTERS) {
+  ch.hint = HINTS[ch.id];
+  ch.items.push(...FLAVOR);
+}
 
 function cartas(g) {
   const n = ["carta1", "carta2", "carta3"].filter((c) => g.has(c)).length;

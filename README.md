@@ -2,7 +2,7 @@
 
 Terror psicológico em primeira pessoa que roda direto no navegador. Feito do zero com WebGL2 e JavaScript puro, sem engine e sem nenhum arquivo de imagem ou som baixado: as paredes, o piso, a aparição, a luz da lanterna, a chuva, os rangidos e a caixinha de música são gerados por código.
 
-**Jogar:** https://casa-que-lembra.vercel.app/
+**Jogar:** COLE_AQUI_O_LINK_DA_VERCEL (use fones de ouvido)
 
 ![A Casa que Lembra](assets/og.jpg)
 
@@ -22,6 +22,7 @@ São Bento do Ouro, Minas Gerais. O casarão dos Andrade, contado em três capí
 | Mouse | olhar |
 | E | usar objetos e abrir portas |
 | F | ligar e desligar a lanterna |
+| H | dica (aperte de novo para uma pista mais clara) |
 | Shift | apressar o passo |
 | Esc | pausa |
 
@@ -43,6 +44,9 @@ Algumas ideias que fazem o medo funcionar:
 
 - **A aparição só existe no escuro.** Quando o facho da lanterna fica sobre ela, ela some, a luz falha e um sussurro vem daquele ponto.
 - **O tempo muda o lugar.** O mesmo casarão é desenhado em duas épocas: em 1996 a luz é quente e os móveis estão em uso; em 2026 tudo é desbotado e coberto. Nos lapsos de tempo, a troca acontece na frente do jogador.
+- **Dicas que não estragam o mistério.** A tecla H mostra primeiro um pensamento do personagem; só quem apertar de novo recebe o caminho.
+- **A família aparece.** Nina passa correndo no fim do corredor, as crianças surgem à mesa nos lapsos de tempo, e Lúcia e Tomás adultos aparecem como ecos no último capítulo.
+- **A casa reage.** Relógio parado às 3h17, piano, rádio, lareira, retrato, diário: cada objeto tem uma fala diferente em cada época, e de tempos em tempos a casa faz barulho sozinha.
 - **O corredor que não acaba.** No último capítulo, o corredor de cima leva o jogador de volta ao começo duas vezes antes de deixar passar.
 
 ### Testes

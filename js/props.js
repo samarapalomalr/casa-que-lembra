@@ -34,7 +34,8 @@ export const PROPS = [
   B(0, 3, 4, 0, 0.45, 6, 7, TEX.fabric, { cover: true }), B(0, 3, 3.2, 0.45, 0.95, 6, 7, TEX.fabric, { cover: true, collide: false }),
   ...table(0, 6, 7.6, 7, 7.8, 0.45),
   B(0, 9, 11, 0, 1.3, 2, 2.7, TEX.furniture, { cover: true }), B(0, 9.05, 10.95, 0.78, 0.82, 2.7, 2.95, TEX.paper, { collide: false }),
-  B(0, 15, 15.6, 0, 2.1, 2.2, 2.7, TEX.furniture),
+  B(0, 15, 15.6, 0, 2.1, 2.2, 2.7, TEX.clock),
+  B(0, 12, 13.4, 1.3, 2.3, 2.0, 2.05, TEX.photo, { collide: false }), // quadro da sala
   B(0, 2, 2.35, 1.25, 1.33, 5.4, 8.6, TEX.furniture, { collide: false }), // consolo da lareira
   // sala de jantar
   ...table(0, 19.5, 24.5, 5, 8, 0.78, TEX.furniture, { cover: true }),
@@ -52,13 +53,15 @@ export const PROPS = [
   flat(0, 5, 11, 21, 25.5, TEX.carpet),
   B(0, 6, 9, 0, 0.78, 22.5, 23.8, TEX.furniture),
   ...chair(0, 7.2, 24.1, "s"),
-  B(0, 2, 2.5, 0, 2.4, 20.5, 25.5, TEX.furniture), B(0, 2.45, 2.5, 0.2, 2.3, 20.6, 25.4, TEX.dark, { collide: false }),
+  B(0, 2, 2.5, 0, 2.4, 20.5, 25.5, TEX.furniture), B(0, 2.45, 2.5, 0.2, 2.3, 20.6, 25.4, TEX.books, { collide: false }),
+  B(0, 13.5, 14.2, 1.2, 1.55, 20.1, 20.45, TEX.dark, { collide: false }), // rádio
   B(0, 13, 15.5, 0, 1.2, 20, 20.6, TEX.furniture, { cover: true }),
   // hall de entrada
   flat(0, 20, 30, 21.5, 24.5, TEX.carpet),
   B(0, 21, 22, 0, 0.8, 20.2, 20.8, TEX.furniture),
   B(0, 21.3, 21.7, 0.8, 0.95, 20.3, 20.6, TEX.dark, { collide: false }), // telefone
   B(0, 31, 31.12, 0, 1.8, 25, 25.12, TEX.furniture),
+  B(0, 27, 28.2, 1.2, 2.45, 20.0, 20.05, TEX.portrait, { collide: false }), // retrato da vó
 
   // ---------------- andar de cima
   // quarto das crianças
@@ -85,7 +88,13 @@ export const PROPS = [
   flat(1, 19, 25, 21, 25.5, TEX.carpet),
   ...bed(1, 23, 24.2, 22, 25, "e"),
   B(1, 19, 19.8, 0, 0.5, 24, 24.8, TEX.furniture), B(1, 19, 19.1, 0.5, 1.1, 24, 24.8, TEX.furniture, { collide: false }),
-  B(1, 20.5, 20.9, 0, 0.35, 21, 21.4, TEX.cloth, { collide: false })
+  B(1, 20.5, 20.9, 0, 0.35, 21, 21.4, TEX.cloth, { collide: false }),
+  // decoração extra
+  B(1, 17, 18.2, 1.3, 2.2, 14.0, 14.05, TEX.photo, { collide: false }),       // fotografia no corredor de cima
+  B(1, 8.35, 8.65, 0, 0.3, 9.35, 9.6, TEX.fabric, { collide: false }),        // boneca da Nina
+  B(1, 7.8, 8.1, 0, 0.3, 4.2, 4.5, TEX.brass, { collide: false }), B(1, 8.2, 8.5, 0, 0.3, 4.3, 4.6, TEX.furniture, { collide: false }), // blocos
+  B(1, 22.4, 22.8, 0.75, 0.8, 8.8, 9.3, TEX.furniture, { collide: false }),   // diário da Lúcia
+  B(0, 21.7, 21.85, 0.8, 1.15, 7.1, 7.25, TEX.brass, { era: "1996", collide: false }), B(0, 22.7, 22.85, 0.8, 1.15, 5.7, 5.85, TEX.brass, { era: "1996", collide: false }) // castiçais
 ];
 
 /** Peças visíveis na época atual. */
