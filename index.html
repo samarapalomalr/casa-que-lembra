@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>A Casa que Lembra</title>
+  <meta name="description" content="Terror psicológico em primeira pessoa no navegador. Três irmãos, um casarão em Minas e uma noite que nunca terminou.">
+  <meta property="og:title" content="A Casa que Lembra">
+  <meta property="og:description" content="Terror psicológico em 3D no navegador, feito do zero com WebGL2 e som sintetizado.">
+  <meta property="og:image" content="assets/og.jpg">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="fade"></div>
+
+  <section id="title" class="screen">
+    <div class="title-box">
+      <h1>A Casa que Lembra</h1>
+      <p class="tag">São Bento do Ouro, Minas Gerais. O casarão dos Andrade.</p>
+      <button id="play" class="primary">Começar</button>
+      <div id="chapters" aria-label="Capítulos"></div>
+      <dl class="keys">
+        <dt>WASD</dt><dd>andar</dd>
+        <dt>Mouse</dt><dd>olhar</dd>
+        <dt>E</dt><dd>usar e abrir portas</dd>
+        <dt>F</dt><dd>lanterna</dd>
+        <dt>Shift</dt><dd>apressar o passo</dd>
+      </dl>
+      <p class="warn">Use fones de ouvido. Os sons têm direção.</p>
+    </div>
+  </section>
+
+  <section id="card" class="screen" hidden>
+    <p id="card-year" class="year"></p>
+    <h2 id="card-title"></h2>
+    <div id="card-lines" class="lines"></div>
+    <button id="card-go" class="ghost-btn">Entrar na casa</button>
+  </section>
+
+  <section id="end" class="screen" hidden>
+    <div id="end-lines" class="lines"></div>
+    <button id="end-go" class="ghost-btn">Próximo capítulo</button>
+  </section>
+
+  <section id="credits" class="screen" hidden>
+    <h2>A Casa que Lembra</h2>
+    <div class="lines static">
+      <p>Um jogo de Samara Paloma.</p>
+      <p>História, código, texturas e sons feitos do zero.</p>
+      <p class="small">Fontes IM Fell English e Courier Prime (SIL Open Font License).</p>
+      <p>Obrigada por jogar.</p>
+    </div>
+    <button id="credits-go" class="ghost-btn show">Voltar ao início</button>
+  </section>
+
+  <section id="pause" class="screen" hidden>
+    <h2>Pausa</h2>
+    <button id="resume" class="primary">Continuar</button>
+    <button id="mute" class="ghost-btn show">Som: ligado</button>
+    <button id="to-title" class="ghost-btn show">Sair para o início</button>
+  </section>
+
+  <div id="hud" hidden>
+    <div id="objective"></div>
+    <div id="dot"></div>
+    <div id="prompt" hidden></div>
+    <div id="subs"></div>
+    <div id="touch-ui">
+      <button id="t-pause" aria-label="Pausa">II</button>
+      <button id="t-flash">Lanterna</button>
+      <button id="t-use">Usar</button>
+    </div>
+  </div>
+
+  <article id="note" hidden>
+    <h3 id="note-title"></h3>
+    <p id="note-body"></p>
+    <button id="note-close" class="ghost-btn show">Fechar <kbd>E</kbd></button>
+  </article>
+
+  <div id="nogl" hidden>Este jogo precisa de WebGL2. Tente abrir no Chrome, Edge ou Firefox atualizados.</div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

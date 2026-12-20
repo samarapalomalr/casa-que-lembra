@@ -1,0 +1,78 @@
+@font-face { font-family: "Fell"; src: url("../assets/fonts/IMFellEnglish-Regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Fell"; font-style: italic; src: url("../assets/fonts/IMFellEnglish-Italic.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Courier Prime"; src: url("../assets/fonts/CourierPrime-Regular.ttf") format("truetype"); font-display: block; }
+
+:root { --paper: #d8cdb4; --ink: #e9e2d0; --dim: #8b8275; --blood: #8e2a22; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: var(--ink); font-family: "Fell", Georgia, serif; overflow: hidden; }
+canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+
+/* telas cheias */
+.screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+.screen[hidden] { display: none; }
+#title { background: radial-gradient(ellipse at 50% 60%, rgba(0,0,0,0.2), rgba(0,0,0,0.85) 70%); justify-content: flex-end; align-items: flex-start; text-align: left; padding: 0 0 9vh 8vw; }
+.title-box { max-width: 520px; }
+h1 { font-size: clamp(44px, 7vw, 88px); font-weight: 400; line-height: 0.95; margin: 0 0 14px; letter-spacing: -0.01em; text-shadow: 0 0 30px rgba(0,0,0,0.9); }
+.tag { font-style: italic; color: var(--dim); font-size: 19px; margin: 0 0 28px; }
+.primary { background: none; border: 0; border-bottom: 1px solid var(--ink); padding: 4px 0; font-size: 28px; }
+.primary:hover { color: #fff; border-color: var(--blood); }
+#chapters { display: flex; gap: 18px; margin: 22px 0 26px; }
+#chapters button { background: none; border: 0; padding: 0; font-size: 17px; font-style: italic; color: var(--dim); }
+#chapters button:not(:disabled):hover { color: var(--ink); }
+#chapters button:disabled { opacity: 0.35; cursor: default; }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0; font-family: "Courier Prime", monospace; font-size: 14px; color: var(--dim); }
+.keys dt { color: var(--ink); }
+.keys dd { margin: 0; }
+.warn { font-size: 15px; color: var(--dim); margin-top: 18px; font-style: italic; }
+
+#card, #end, #credits, #pause { background: #000; }
+.year { font-style: italic; color: var(--dim); font-size: 18px; margin: 0; opacity: 0; animation: in 1.4s 0.2s forwards; }
+h2 { font-weight: 400; font-size: clamp(40px, 6vw, 72px); margin: 6px 0 26px; opacity: 0; animation: in 1.6s 0.3s forwards; }
+#credits h2, #pause h2 { opacity: 1; animation: none; }
+.lines { max-width: 620px; }
+.lines p { font-size: clamp(19px, 2.2vw, 24px); line-height: 1.45; margin: 0 0 10px; opacity: 0; animation: in 1.6s forwards; }
+.lines.static p { opacity: 1; animation: none; }
+.lines .small { font-size: 15px; color: var(--dim); }
+.ghost-btn { margin-top: 30px; background: none; border: 0; color: var(--dim); font-size: 19px; font-style: italic; opacity: 0; animation: in 1.2s forwards; }
+.ghost-btn.show { opacity: 1; animation: none; }
+.ghost-btn:hover { color: var(--ink); }
+#pause .ghost-btn { margin-top: 14px; }
+@keyframes in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* HUD */
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#objective { position: absolute; top: 22px; left: 26px; max-width: 420px; font-style: italic; font-size: 17px; color: var(--dim); opacity: 0; }
+#objective.show { animation: obj 6s forwards; }
+@keyframes obj { 0% { opacity: 0; color: #fff; } 8% { opacity: 1; color: #fff; } 30% { color: var(--dim); } 100% { opacity: 0.55; } }
+#dot { position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: rgba(233,226,208,0.45); }
+#prompt { position: absolute; left: 50%; top: calc(50% + 34px); transform: translateX(-50%); font-family: "Courier Prime", monospace; font-size: 15px; color: var(--ink); text-shadow: 0 1px 4px #000; white-space: nowrap; }
+kbd { font-family: "Courier Prime", monospace; border: 1px solid rgba(233,226,208,0.5); padding: 0 5px; margin-right: 6px; font-size: 13px; }
+#subs { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); width: min(760px, 90vw); text-align: center; font-size: clamp(18px, 2vw, 23px); line-height: 1.35; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+#subs .who { display: block; font-size: 14px; font-style: italic; color: var(--dim); margin-bottom: 2px; }
+#subs .hint { font-family: "Courier Prime", monospace; font-size: 15px; color: var(--dim); }
+
+/* bilhetes */
+#note { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-0.6deg); width: min(560px, 90vw); max-height: 86vh; overflow: auto; padding: 38px 42px 26px; background: var(--paper); color: #2b241b; box-shadow: 0 30px 80px rgba(0,0,0,0.85); }
+#note[hidden] { display: none; }
+#note h3 { font-weight: 400; font-style: italic; font-size: 26px; margin: 0 0 18px; }
+#note p { font-family: "Courier Prime", monospace; font-size: 16px; line-height: 1.6; white-space: pre-line; margin: 0; }
+#note .ghost-btn { color: #5a4f40; margin-top: 22px; }
+#note kbd { border-color: #5a4f40; }
+
+#nogl { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 30px; text-align: center; font-size: 22px; background: #000; }
+#nogl[hidden] { display: none; }
+
+/* toque */
+#touch-ui { display: none; }
+body.touch #touch-ui { display: block; }
+body.touch #touch-ui button { pointer-events: auto; position: absolute; background: rgba(0,0,0,0.35); border: 1px solid rgba(233,226,208,0.35); color: var(--ink); border-radius: 999px; font-size: 15px; padding: 12px 18px; }
+#t-use { right: 22px; bottom: 26px; font-size: 18px !important; padding: 18px 24px !important; }
+#t-flash { right: 22px; bottom: 104px; }
+#t-pause { right: 22px; top: 18px; }
+body.touch .keys { display: none; }
+body.touch #prompt kbd { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .lines p, .ghost-btn, .year, h2 { animation-duration: 0.01s !important; animation-delay: 0s !important; } }
